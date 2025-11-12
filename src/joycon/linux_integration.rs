@@ -5,7 +5,7 @@ use std::{
 };
 use tokio::{sync::Mutex, time::interval};
 
-use evdev::{enumerate, EventStream, InputEventKind, Key};
+use evdev::{Device, EventStream, InputEventKind, Key, enumerate};
 use upower_dbus::{DeviceProxy, UPowerProxy};
 
 use crate::settings;
@@ -54,8 +54,12 @@ fn convert_battery(battery: upower_dbus::BatteryLevel) -> Battery {
     }
 }
 
+fn joycon_mac(device: &Device) -> String {
+    device.unique_name().unwrap().to_string().to_lowercase() // Joycons always have unique name
+}
+
 async fn joycon_listener(tx: mpsc::Sender<ChannelData>, mut input: EventStream) {
-    let mac = input.device().unique_name().unwrap().to_string(); // Joycons always have unique name
+    let mac = joycon_mac(input.device());
 
     while let Ok(ev) = input.next_event().await {
         if let InputEventKind::Key(key) = ev.kind() {
@@ -82,7 +86,7 @@ async fn imu_listener(
     settings: settings::Handler,
     mut input: EventStream,
 ) {
-    let mac = input.device().unique_name().unwrap().to_string(); // Joycons always have unique name
+    let mac = joycon_mac(input.device());
     let mut imu_array = [JoyconAxisData {
         accel_x: 0.0,
         accel_y: 0.0,
@@ -209,7 +213,7 @@ pub async fn spawn_thread(tx: mpsc::Sender<ChannelData>, settings: settings::Han
                     paths.lock().await.remove(&path);
                 });
             } else {
-                let mac = device.unique_name().unwrap().to_string();
+                let mac = joycon_mac(&device);
 
                 // Announce that a new device was connected
                 tx.send(ChannelData {

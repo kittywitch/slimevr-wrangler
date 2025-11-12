@@ -354,7 +354,7 @@ impl JoyconBoxes {
                     settings.joycon_scale_get(&status.serial_number),
                     settings.joycon_rotation_get(&status.serial_number),
                 ))
-                .height(Length::Fixed(335.0))
+                .height(Length::Fixed(380.0))
                 .width(Length::Fixed(300.0))
                 .padding(10)
                 .style(style::item_normal)
@@ -449,6 +449,9 @@ fn single_box_view<'a>(
         DeviceStatus::Healthy => style::text_green,
     });
 
+    let serial_text =
+        container(text(format!("{}", status.serial_number)));
+
     let bottom = Column::new()
         .spacing(10)
         .push(
@@ -465,6 +468,7 @@ fn single_box_view<'a>(
             .size(14),
         )
         .push(Row::new().push(text("Battery level: ")).push(battery_text))
+        .push(Row::new().push(text("Serial number: ")).push(serial_text))
         .push(Row::new().push(text("Status: ")).push(status_text));
 
     Column::new().spacing(10).push(top).push(bottom)
